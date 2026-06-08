@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 50px; background: #111; color: #fff; }
+        .login-box { max-width: 300px; margin: 0 auto; padding: 30px; background: #222; border-radius: 10px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; background: #333; border: 1px solid #555; color: #fff; }
+        button { width: 100%; padding: 12px; background: #6366f1; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #4f46e5; }
+        .error { color: #ff6b6b; margin: 10px 0; display: none; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>ExpenseOS Login</h2>
+        <div class="error" id="error">Wrong username or password!</div>
+        
+        <form id="loginForm">
+            <input type="text" id="username" placeholder="Username" value="admin">
+            <input type="password" id="password" placeholder="Password" value="admin">
+            <button type="submit">Login</button>
+        </form>
+        
+        <p style="font-size: 12px; margin-top: 20px;">
+            Demo: admin / admin
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            console.log('Login attempt:', username, password);
+            
+            if (username === 'admin' && password === 'admin') {
+                console.log('Login successful');
+                localStorage.setItem('expenseOS_logged_in', 'true');
+                localStorage.setItem('expenseOS_username', username);
+                alert('Login successful! Redirecting...');
+                window.location.href = 'inex.html';
+            } else {
+                console.log('Login failed');
+                document.getElementById('error').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('error').style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
