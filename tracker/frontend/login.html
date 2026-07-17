@@ -7,379 +7,557 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 <style>
-:root {
-  --bg: #080b12;
-  --surface: #0d1117;
-  --card: #111827;
-  --border: #1f2937;
-  --border2: #374151;
-  --primary: #6366f1;
-  --primary2: #818cf8;
-  --cyan: #22d3ee;
-  --green: #10b981;
-  --red: #f43f5e;
-  --text: #f1f5f9;
-  --muted: #6b7280;
-  --muted2: #9ca3af;
-  --glow: rgba(99,102,241,0.3);
-}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#04070f;
+  --card:rgba(10,14,26,0.92);
+  --border:rgba(99,102,241,0.2);
+  --primary:#6366f1;
+  --primary2:#818cf8;
+  --cyan:#22d3ee;
+  --green:#10b981;
+  --red:#f43f5e;
+  --text:#f1f5f9;
+  --muted:#64748b;
+  --glow:rgba(99,102,241,0.4);
+  --glow2:rgba(34,211,238,0.3);
+}
 
 body {
-  font-family: 'Space Grotesk', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  font-family:'Space Grotesk',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow-y:auto;
+  overflow-x:hidden;
+  position:relative;
 }
 
-/* Animated grid background */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
+/* ── MATRIX CANVAS ── */
+#matrixCanvas {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  z-index:0;
+  opacity:0.07;
+}
+
+/* ── GRID ── */
+.grid-bg {
+  position:fixed;
+  inset:0;
   background-image:
-    linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
-  background-size: 50px 50px;
-  animation: gridMove 20s linear infinite;
-  pointer-events: none;
+    linear-gradient(rgba(99,102,241,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,102,241,0.06) 1px, transparent 1px);
+  background-size:60px 60px;
+  z-index:1;
 }
 
-@keyframes gridMove {
-  0% { transform: translate(0, 0); }
-  100% { transform: translate(50px, 50px); }
+/* ── ORBS ── */
+.orb {
+  position:fixed;
+  border-radius:50%;
+  filter:blur(80px);
+  z-index:1;
+  pointer-events:none;
+}
+.orb-1 { width:500px;height:500px;background:rgba(99,102,241,0.12);top:-150px;left:-150px;animation:orbMove1 20s ease-in-out infinite; }
+.orb-2 { width:400px;height:400px;background:rgba(34,211,238,0.08);bottom:-100px;right:-100px;animation:orbMove2 25s ease-in-out infinite; }
+.orb-3 { width:300px;height:300px;background:rgba(16,185,129,0.06);top:50%;left:50%;transform:translate(-50%,-50%);animation:orbMove3 18s ease-in-out infinite; }
+
+@keyframes orbMove1 { 0%,100%{transform:translate(0,0);}50%{transform:translate(80px,60px);} }
+@keyframes orbMove2 { 0%,100%{transform:translate(0,0);}50%{transform:translate(-60px,-80px);} }
+@keyframes orbMove3 { 0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.3);} }
+
+/* ── MAIN CONTAINER ── */
+.login-wrap {
+  position:relative;
+  z-index:10;
+  width:100%;
+  max-width:460px;
+  padding:20px;
 }
 
-/* Floating orbs */
-body::after {
-  content: '';
-  position: fixed;
-  top: -300px; right: -300px;
-  width: 800px; height: 800px;
-  background: radial-gradient(circle, rgba(34,211,238,0.06) 0%, transparent 70%);
-  animation: orbFloat 15s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes orbFloat {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  50% { transform: translate(-100px, 100px) rotate(180deg); }
-}
-
-.login-container {
-  position: relative;
-  z-index: 10;
-  width: 100%;
-  max-width: 420px;
-  padding: 20px;
-}
-
+/* ── CARD ── */
 .login-card {
-  background: rgba(17,24,39,0.85);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 40px 36px;
-  backdrop-filter: blur(20px);
-  box-shadow: 0 0 60px rgba(99,102,241,0.15);
-  position: relative;
-  overflow: hidden;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:44px 40px;
+  backdrop-filter:blur(30px);
+  box-shadow:
+    0 0 0 1px rgba(99,102,241,0.1),
+    0 20px 60px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  position:relative;
+  overflow:hidden;
 }
 
+/* Animated top border */
 .login-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--primary), var(--cyan), transparent);
-  animation: scanline 3s ease-in-out infinite;
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg, transparent 0%, var(--primary) 30%, var(--cyan) 70%, transparent 100%);
+  animation:borderFlow 3s linear infinite;
+  background-size:200% 100%;
 }
 
-@keyframes scanline {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 1; }
+@keyframes borderFlow {
+  0% { background-position:200% 0; }
+  100% { background-position:-200% 0; }
 }
 
-.brand-header {
-  text-align: center;
-  margin-bottom: 32px;
+/* Corner accents */
+.login-card::after {
+  content:'';
+  position:absolute;
+  bottom:0;right:0;
+  width:80px;height:80px;
+  border-bottom:2px solid rgba(34,211,238,0.3);
+  border-right:2px solid rgba(34,211,238,0.3);
+  border-radius:0 0 24px 0;
 }
 
-.brand-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--primary2);
-  letter-spacing: 1px;
-  margin-bottom: 8px;
+/* ── LOGO AREA ── */
+.logo-wrap {
+  text-align:center;
+  margin-bottom:36px;
 }
 
-.brand-logo i {
-  color: var(--cyan);
-  animation: pulse 2s infinite;
+.logo-icon {
+  width:72px;height:72px;
+  background:linear-gradient(135deg, rgba(99,102,241,0.2), rgba(34,211,238,0.1));
+  border:1px solid rgba(99,102,241,0.3);
+  border-radius:20px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.8rem;
+  color:var(--cyan);
+  margin-bottom:16px;
+  position:relative;
+  animation:iconGlow 3s ease-in-out infinite;
 }
 
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+@keyframes iconGlow {
+  0%,100% { box-shadow:0 0 20px rgba(99,102,241,0.3); }
+  50% { box-shadow:0 0 40px rgba(99,102,241,0.6), 0 0 80px rgba(34,211,238,0.2); }
 }
 
-.brand-tagline {
-  font-size: 0.82rem;
-  color: var(--muted);
-  font-weight: 500;
+.logo-icon::before {
+  content:'';
+  position:absolute;
+  inset:-1px;
+  border-radius:20px;
+  background:linear-gradient(135deg, rgba(99,102,241,0.4), transparent, rgba(34,211,238,0.4));
+  z-index:-1;
+  animation:rotateBorder 4s linear infinite;
 }
 
-.access-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--muted);
-  margin-bottom: 24px;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+@keyframes rotateBorder {
+  0% { opacity:0.5; }
+  50% { opacity:1; }
+  100% { opacity:0.5; }
 }
 
-.access-label::before,
-.access-label::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--border), transparent);
+.logo-title {
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.6rem;
+  font-weight:700;
+  letter-spacing:3px;
+  background:linear-gradient(135deg, var(--primary2), var(--cyan));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:6px;
 }
 
-.form-group {
-  margin-bottom: 20px;
+.logo-sub {
+  font-size:0.75rem;
+  color:var(--muted);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-family:'JetBrains Mono',monospace;
 }
+
+/* ── TERMINAL LINE ── */
+.terminal-line {
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.72rem;
+  color:var(--green);
+  margin-bottom:28px;
+  padding:10px 14px;
+  background:rgba(16,185,129,0.05);
+  border:1px solid rgba(16,185,129,0.15);
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.terminal-line .cursor {
+  display:inline-block;
+  width:8px;height:14px;
+  background:var(--green);
+  animation:blink 1s step-end infinite;
+  border-radius:1px;
+}
+
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+/* ── FORM ── */
+.form-group { margin-bottom:20px; position:relative; }
 
 .form-label {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--muted);
-  margin-bottom: 8px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:0.7rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:1.2px;
+  color:var(--muted);
+  margin-bottom:8px;
+  font-family:'JetBrains Mono',monospace;
 }
+
+.form-label i { color:var(--primary2); font-size:0.75rem; }
+
+.input-wrap { position:relative; }
 
 .form-input {
-  width: 100%;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 16px;
-  font-size: 0.9rem;
-  font-family: 'Space Grotesk', sans-serif;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+  width:100%;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(99,102,241,0.2);
+  border-radius:12px;
+  padding:14px 16px 14px 44px;
+  font-size:0.88rem;
+  font-family:'Space Grotesk',sans-serif;
+  color:var(--text);
+  outline:none;
+  transition:all 0.3s;
+  letter-spacing:0.5px;
 }
 
-.form-input::placeholder {
-  color: #374151;
-}
+.form-input::placeholder { color:#2d3651; }
 
 .form-input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--glow);
-  background: rgba(13,17,23,0.8);
+  border-color:var(--primary);
+  background:rgba(99,102,241,0.05);
+  box-shadow:0 0 0 3px rgba(99,102,241,0.15), 0 0 20px rgba(99,102,241,0.1);
 }
 
+.input-icon {
+  position:absolute;
+  left:14px;top:50%;transform:translateY(-50%);
+  color:var(--muted);
+  font-size:0.85rem;
+  transition:color 0.3s;
+  pointer-events:none;
+}
+
+.form-input:focus + .input-icon,
+.input-wrap:focus-within .input-icon { color:var(--primary2); }
+
+.input-scan {
+  position:absolute;
+  bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg, transparent, var(--primary), transparent);
+  transform:scaleX(0);
+  transition:transform 0.3s;
+  border-radius:0 0 12px 12px;
+}
+
+.form-input:focus ~ .input-scan { transform:scaleX(1); }
+
+/* ── STRENGTH INDICATOR ── */
+.strength-bar {
+  display:flex;gap:4px;margin-top:8px;
+}
+.strength-seg {
+  flex:1;height:3px;border-radius:2px;
+  background:rgba(255,255,255,0.06);
+  transition:background 0.3s;
+}
+
+/* ── LOGIN BUTTON ── */
 .btn-login {
-  width: 100%;
-  background: linear-gradient(135deg, #4f46e5, #6366f1, #818cf8);
-  color: #fff;
-  border: none;
-  border-radius: 12px;
-  padding: 14px 24px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  font-family: 'Space Grotesk', sans-serif;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.15s, box-shadow 0.3s;
-  box-shadow: 0 6px 25px var(--glow);
-  margin-top: 8px;
-  position: relative;
-  overflow: hidden;
+  width:100%;
+  background:linear-gradient(135deg, #4338ca, #6366f1, #818cf8);
+  background-size:200% 200%;
+  color:#fff;
+  border:none;
+  border-radius:14px;
+  padding:15px 24px;
+  font-size:0.9rem;
+  font-weight:700;
+  font-family:'Space Grotesk',sans-serif;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:transform 0.2s, box-shadow 0.3s;
+  box-shadow:0 8px 30px rgba(99,102,241,0.4);
+  letter-spacing:0.5px;
+  margin-top:8px;
+  animation:btnBg 4s ease infinite;
+}
+
+@keyframes btnBg {
+  0%,100%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
 }
 
 .btn-login::before {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%;
-  width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  transition: left 0.6s;
+  content:'';
+  position:absolute;
+  top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transition:left 0.5s;
 }
 
-.btn-login:hover {
-  opacity: 0.9;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px var(--glow);
+.btn-login:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(99,102,241,0.5); }
+.btn-login:hover::before { left:100%; }
+.btn-login:active { transform:translateY(0); }
+
+.btn-login .btn-inner {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  position:relative;
+  z-index:1;
 }
 
-.btn-login:hover::before {
-  left: 100%;
+/* ── DIVIDER ── */
+.divider {
+  display:flex;align-items:center;gap:12px;
+  margin:24px 0 20px;
+  font-size:0.7rem;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:1px;
+}
+.divider::before,.divider::after {
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg, transparent, rgba(99,102,241,0.2), transparent);
 }
 
-.btn-login:active {
-  transform: translateY(0);
+/* ── SYSTEM INFO ── */
+.sys-info {
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;
 }
 
+.sys-item {
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(99,102,241,0.1);
+  border-radius:10px;
+  padding:10px 12px;
+  font-family:'JetBrains Mono',monospace;
+}
+
+.sys-item-label { font-size:0.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px; }
+.sys-item-value { font-size:0.72rem;color:var(--primary2);font-weight:600; }
+
+/* ── FOOTER ── */
 .login-footer {
-  text-align: center;
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
+  margin-top:24px;
+  padding-top:20px;
+  border-top:1px solid rgba(99,102,241,0.1);
+  text-align:center;
 }
 
-.demo-creds {
-  font-size: 0.75rem;
-  color: var(--muted2);
-  background: rgba(99,102,241,0.08);
-  border: 1px solid rgba(99,102,241,0.2);
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
+.demo-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(99,102,241,0.08);
+  border:1px solid rgba(99,102,241,0.2);
+  border-radius:10px;
+  padding:10px 16px;
+  font-size:0.75rem;
+  color:var(--muted);
+  margin-bottom:14px;
+  font-family:'JetBrains Mono',monospace;
 }
 
-.demo-creds strong {
-  color: var(--primary2);
-  font-family: 'JetBrains Mono', monospace;
+.demo-badge strong { color:var(--primary2); }
+
+.status-row {
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  font-size:0.68rem;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
 }
 
-.system-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 0.7rem;
-  color: var(--green);
-  font-weight: 600;
+.s-dot {
+  width:6px;height:6px;border-radius:50%;
+  display:inline-block;margin-right:5px;
 }
 
-.status-dot {
-  width: 6px; height: 6px;
-  background: var(--green);
-  border-radius: 50%;
-  animation: statusPulse 1.5s infinite;
-}
+.s-dot.green { background:var(--green);animation:pulseG 1.5s infinite; box-shadow:0 0 6px var(--green); }
+.s-dot.blue  { background:var(--primary2); }
+@keyframes pulseG { 0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,0.5);}50%{box-shadow:0 0 0 5px rgba(16,185,129,0);} }
 
-@keyframes statusPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
-  50% { box-shadow: 0 0 0 4px rgba(16,185,129,0); }
-}
-
-.error-msg {
-  background: rgba(244,63,94,0.1);
-  border: 1px solid rgba(244,63,94,0.3);
-  color: #fca5a5;
-  border-radius: 10px;
-  padding: 12px 16px;
-  font-size: 0.8rem;
-  margin-bottom: 16px;
-  display: none;
-  animation: shake 0.5s ease-in-out;
+/* ── ERROR ── */
+.error-box {
+  background:rgba(244,63,94,0.08);
+  border:1px solid rgba(244,63,94,0.3);
+  color:#fca5a5;
+  border-radius:10px;
+  padding:12px 16px;
+  font-size:0.8rem;
+  margin-bottom:16px;
+  display:none;
+  align-items:center;
+  gap:10px;
+  animation:shake 0.4s ease;
+  font-family:'JetBrains Mono',monospace;
 }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-8px);}
+  40%{transform:translateX(8px);}
+  60%{transform:translateX(-5px);}
+  80%{transform:translateX(5px);}
 }
 
-/* Floating particles */
-.particle {
-  position: absolute;
-  width: 2px; height: 2px;
-  background: var(--primary2);
-  border-radius: 50%;
-  opacity: 0.6;
-  animation: float 8s linear infinite;
+/* ── LOADING OVERLAY ── */
+.loading-overlay {
+  position:fixed;inset:0;
+  background:rgba(4,7,15,0.95);
+  z-index:9999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:20px;
+  font-family:'JetBrains Mono',monospace;
 }
 
-@keyframes float {
-  0% { transform: translateY(100vh) translateX(0); opacity: 0; }
-  10% { opacity: 0.6; }
-  90% { opacity: 0.6; }
-  100% { transform: translateY(-100px) translateX(100px); opacity: 0; }
+.loading-overlay.show { display:flex; }
+
+.load-ring {
+  width:60px;height:60px;
+  border:2px solid rgba(99,102,241,0.2);
+  border-top-color:var(--primary);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
 }
 
-.particle:nth-child(1) { left: 10%; animation-delay: 0s; }
-.particle:nth-child(2) { left: 20%; animation-delay: 1s; }
-.particle:nth-child(3) { left: 30%; animation-delay: 2s; }
-.particle:nth-child(4) { left: 40%; animation-delay: 3s; }
-.particle:nth-child(5) { left: 50%; animation-delay: 4s; }
-.particle:nth-child(6) { left: 60%; animation-delay: 5s; }
-.particle:nth-child(7) { left: 70%; animation-delay: 6s; }
-.particle:nth-child(8) { left: 80%; animation-delay: 7s; }
+@keyframes spin { to{transform:rotate(360deg);} }
+
+.load-text { font-size:0.75rem;color:var(--green);letter-spacing:2px; }
+.load-sub  { font-size:0.65rem;color:var(--muted); }
 </style>
 </head>
 <body>
 
-<!-- Floating particles -->
-<div class="particle"></div>
-<div class="particle"></div>
-<div class="particle"></div>
-<div class="particle"></div>
-<div class="particle"></div>
-<div class="particle"></div>
-<div class="particle"></div>
-<div class="particle"></div>
+<canvas id="matrixCanvas"></canvas>
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
 
-<div class="login-container">
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="load-ring"></div>
+  <div class="load-text">AUTHENTICATING...</div>
+  <div class="load-sub" id="loadSub">Verifying credentials</div>
+</div>
+
+<div class="login-wrap">
   <div class="login-card">
-    
-    <div class="brand-header">
-      <div class="brand-logo">
-        <i class="fa-solid fa-microchip"></i>
-        EXPENSE<span style="color:var(--cyan)">OS</span>
-      </div>
-      <div class="brand-tagline">Smart Finance Terminal</div>
+
+    <!-- Logo -->
+    <div class="logo-wrap">
+      <div class="logo-icon"><i class="fa-solid fa-microchip"></i></div>
+      <div class="logo-title">EXPENSEOS</div>
+      <div class="logo-sub">Smart Finance Terminal v2.0</div>
     </div>
 
-    <div class="access-label">System Access</div>
-
-    <div class="error-msg" id="errorMsg">
-      <i class="fa-solid fa-triangle-exclamation"></i>
-      Invalid credentials. Access denied.
+    <!-- Terminal line -->
+    <div class="terminal-line">
+      <span style="color:var(--muted)">$</span>
+      <span id="typedText"></span>
+      <span class="cursor"></span>
     </div>
 
+    <!-- Error -->
+    <div class="error-box" id="errorBox">
+      <i class="fa-solid fa-shield-halved"></i>
+      <span>ACCESS DENIED — Invalid credentials</span>
+    </div>
+
+    <!-- Form -->
     <form id="loginForm">
       <div class="form-group">
-        <label class="form-label">Username</label>
-        <input type="text" class="form-input" id="username" placeholder="Enter username" required>
+        <div class="form-label"><i class="fa-solid fa-user"></i> User Identifier</div>
+        <div class="input-wrap">
+          <input type="text" class="form-input" id="username" placeholder="Enter username" autocomplete="off">
+          <i class="fa-solid fa-user input-icon"></i>
+          <div class="input-scan"></div>
+        </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Password</label>
-        <input type="password" class="form-input" id="password" placeholder="Enter password" required>
+        <div class="form-label"><i class="fa-solid fa-lock"></i> Access Key</div>
+        <div class="input-wrap">
+          <input type="password" class="form-input" id="password" placeholder="Enter password">
+          <i class="fa-solid fa-key input-icon"></i>
+          <div class="input-scan"></div>
+        </div>
+        <div class="strength-bar" id="strengthBar">
+          <div class="strength-seg" id="seg1"></div>
+          <div class="strength-seg" id="seg2"></div>
+          <div class="strength-seg" id="seg3"></div>
+          <div class="strength-seg" id="seg4"></div>
+        </div>
       </div>
 
       <button type="submit" class="btn-login">
-        <i class="fa-solid fa-right-to-bracket"></i>
-        Initialize System
+        <div class="btn-inner">
+          <i class="fa-solid fa-terminal"></i>
+          INITIALIZE ACCESS
+        </div>
       </button>
     </form>
 
-    <div class="login-footer">
-      <div class="demo-creds">
-        <strong>Demo Access:</strong><br>
-        Username: <strong>admin</strong> | Password: <strong>admin</strong>
+    <div class="divider">SYSTEM STATUS</div>
+
+    <!-- System info -->
+    <div class="sys-info">
+      <div class="sys-item">
+        <div class="sys-item-label">Server</div>
+        <div class="sys-item-value" id="sysServer">localhost:8081</div>
       </div>
-      
-      <div class="system-status">
-        <div class="status-dot"></div>
-        SYSTEM ONLINE
+      <div class="sys-item">
+        <div class="sys-item-label">Status</div>
+        <div class="sys-item-value" style="color:var(--green)">● ONLINE</div>
+      </div>
+      <div class="sys-item">
+        <div class="sys-item-label">Time</div>
+        <div class="sys-item-value" id="sysTime">--:--:--</div>
+      </div>
+      <div class="sys-item">
+        <div class="sys-item-label">Encryption</div>
+        <div class="sys-item-value" style="color:var(--cyan)">AES-256</div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      <div class="demo-badge">
+        <i class="fa-solid fa-circle-info" style="color:var(--primary2)"></i>
+        Demo: <strong>admin</strong> / <strong>admin</strong>
+      </div>
+      <div class="status-row">
+        <span><span class="s-dot green"></span>SYSTEM ONLINE</span>
+        <span><span class="s-dot blue"></span>SSL SECURED</span>
+        <span><span class="s-dot green"></span>DB CONNECTED</span>
       </div>
     </div>
 
@@ -387,42 +565,109 @@ body::after {
 </div>
 
 <script>
+// ── MATRIX RAIN ────────────────────────────────────────────────────────────
+const canvas = document.getElementById('matrixCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+const chars = '01アイウエオカキクケコ₹$€£¥ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const fontSize = 14;
+const cols = Math.floor(canvas.width / fontSize);
+const drops = Array(cols).fill(1);
+
+function drawMatrix() {
+    ctx.fillStyle = 'rgba(4,7,15,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#6366f1';
+    ctx.font = fontSize + 'px JetBrains Mono';
+    drops.forEach((y, i) => {
+        const char = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillStyle = Math.random() > 0.95 ? '#22d3ee' : '#6366f1';
+        ctx.fillText(char, i * fontSize, y * fontSize);
+        if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+    });
+}
+setInterval(drawMatrix, 50);
+
+// ── TYPING ANIMATION ───────────────────────────────────────────────────────
+const phrases = [
+    'Initializing secure session...',
+    'Loading finance modules...',
+    'Connecting to ExpenseOS...',
+    'Ready for authentication.'
+];
+let phraseIdx = 0, charIdx = 0, isDeleting = false;
+const typedEl = document.getElementById('typedText');
+
+function type() {
+    const phrase = phrases[phraseIdx];
+    if (!isDeleting) {
+        typedEl.textContent = phrase.slice(0, ++charIdx);
+        if (charIdx === phrase.length) { isDeleting = true; setTimeout(type, 1800); return; }
+    } else {
+        typedEl.textContent = phrase.slice(0, --charIdx);
+        if (charIdx === 0) { isDeleting = false; phraseIdx = (phraseIdx + 1) % phrases.length; }
+    }
+    setTimeout(type, isDeleting ? 40 : 70);
+}
+type();
+
+// ── CLOCK ──────────────────────────────────────────────────────────────────
+function updateTime() {
+    document.getElementById('sysTime').textContent =
+        new Date().toLocaleTimeString('en-IN', { hour12: false });
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// ── PASSWORD STRENGTH ──────────────────────────────────────────────────────
+document.getElementById('password').addEventListener('input', function() {
+    const val = this.value;
+    const segs = [document.getElementById('seg1'), document.getElementById('seg2'),
+                  document.getElementById('seg3'), document.getElementById('seg4')];
+    const colors = ['#f43f5e','#f59e0b','#6366f1','#10b981'];
+    const strength = Math.min(Math.floor(val.length / 2), 4);
+    segs.forEach((s, i) => s.style.background = i < strength ? colors[strength - 1] : 'rgba(255,255,255,0.06)');
+});
+
+// ── LOGIN ──────────────────────────────────────────────────────────────────
 document.getElementById('loginForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    
-    const username = document.getElementById('username').value;
+    const username = document.getElementById('username').value.trim();
     const password = document.getElementById('password').value;
-    const errorMsg = document.getElementById('errorMsg');
-    
-    // Simple demo authentication
+    const errorBox = document.getElementById('errorBox');
+    const overlay  = document.getElementById('loadingOverlay');
+    const loadSub  = document.getElementById('loadSub');
+
     if (username === 'admin' && password === 'admin') {
-        // Store login state
-        localStorage.setItem('expenseOS_logged_in', 'true');
-        localStorage.setItem('expenseOS_username', username);
-        
-        // Redirect to main app
-        window.location.href = 'inex.html';
+        overlay.classList.add('show');
+        const steps = ['Verifying credentials...', 'Loading user profile...', 'Initializing dashboard...', 'Access granted!'];
+        let i = 0;
+        const interval = setInterval(() => {
+            loadSub.textContent = steps[i++];
+            if (i >= steps.length) {
+                clearInterval(interval);
+                localStorage.setItem('expenseOS_logged_in', 'true');
+                localStorage.setItem('expenseOS_username', username);
+                setTimeout(() => window.location.href = 'inex.html', 600);
+            }
+        }, 500);
     } else {
-        // Show error
-        errorMsg.style.display = 'block';
-        
-        // Clear form
+        errorBox.style.display = 'flex';
         document.getElementById('username').value = '';
         document.getElementById('password').value = '';
-        
-        // Hide error after 3 seconds
-        setTimeout(() => {
-            errorMsg.style.display = 'none';
-        }, 3000);
+        setTimeout(() => errorBox.style.display = 'none', 3000);
     }
 });
 
-// Auto-fill demo credentials on page load for convenience
-window.onload = function() {
+// Auto-fill for demo
+window.onload = () => {
     document.getElementById('username').value = 'admin';
     document.getElementById('password').value = 'admin';
 };
 </script>
-
 </body>
 </html>

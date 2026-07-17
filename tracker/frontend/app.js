@@ -1,5 +1,6 @@
-const API       = "http://localhost:8081/expense";
-const ANALYTICS = "http://localhost:8081/expense/analytics";
+const BACKEND_URL = window.CONFIG?.API_URL || "http://localhost:8081";
+const API       = `${BACKEND_URL}/expense`;
+const ANALYTICS = `${BACKEND_URL}/expense/analytics`;
 
 let lineChart = null, barChart = null, donutChart = null;
 

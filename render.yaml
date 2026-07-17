@@ -1,0 +1,27 @@
+databases:
+  - name: tracker-db
+    databaseName: tracker
+    user: tracker_user
+    plan: free
+
+services:
+  - type: web
+    name: tracker-backend
+    runtime: docker
+    plan: free
+    rootDir: tracker
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: tracker-db
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: tracker-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: tracker-db
+          property: password
+      - key: SPRING_H2_CONSOLE_ENABLED
+        value: "false"

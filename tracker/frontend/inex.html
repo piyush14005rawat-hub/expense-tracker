@@ -9,969 +9,238 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 :root {
-  --bg:       #080b12;
-  --surface:  #0d1117;
-  --card:     #111827;
-  --border:   #1f2937;
-  --border2:  #374151;
-  --primary:  #6366f1;
-  --primary2: #818cf8;
-  --cyan:     #22d3ee;
-  --green:    #10b981;
-  --red:      #f43f5e;
-  --yellow:   #f59e0b;
-  --text:     #f1f5f9;
-  --muted:    #6b7280;
-  --muted2:   #9ca3af;
-  --glow:     rgba(99,102,241,0.3);
-  --glow-c:   rgba(34,211,238,0.2);
-  --glow-r:   rgba(244,63,94,0.2);
-}
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  font-family: 'Space Grotesk', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* Grid background */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(99,102,241,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99,102,241,0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Glow orbs */
-body::after {
-  content: '';
-  position: fixed;
-  top: -200px; left: -200px;
-  width: 600px; height: 600px;
-  background: radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.page-wrap { position: relative; z-index: 1; }
-
-/* ── NAVBAR ── */
-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 32px;
-  height: 60px;
-  background: rgba(13,17,23,0.85);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(20px);
-  position: sticky; top: 0; z-index: 100;
-}
-
-.nav-brand {
-  display: flex; align-items: center; gap: 10px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1rem; font-weight: 600;
-  color: var(--primary2);
-  letter-spacing: 1px;
-}
-
-.nav-brand span { color: var(--cyan); }
-
-.nav-right { display: flex; align-items: center; gap: 16px; }
-
-.status-pill {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 0.7rem; font-weight: 600;
-  color: var(--green);
-  background: rgba(16,185,129,0.08);
-  border: 1px solid rgba(16,185,129,0.2);
-  border-radius: 20px;
-  padding: 4px 12px;
-  letter-spacing: 0.5px;
-}
-
-.pulse-dot {
-  width: 6px; height: 6px;
-  background: var(--green);
-  border-radius: 50%;
-  animation: pulseGreen 1.8s infinite;
-}
-
-@keyframes pulseGreen {
-  0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
-  50%      { box-shadow: 0 0 0 5px rgba(16,185,129,0); }
-}
-
-.nav-time {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-/* ── LAYOUT ── */
-.main { max-width: 1400px; margin: 0 auto; padding: 28px 24px; }
-
-/* ── STAT CARDS ── */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-@media(max-width:900px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
-@media(max-width:500px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
-
-.stat-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.3s, box-shadow 0.3s;
-  cursor: default;
-}
-
-.stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.stat-card:hover { border-color: var(--primary); box-shadow: 0 0 30px var(--glow); }
-.stat-card:hover::before { opacity: 1; }
-
-.stat-card.red:hover  { border-color: var(--red);    box-shadow: 0 0 30px var(--glow-r); }
-.stat-card.cyan:hover { border-color: var(--cyan);   box-shadow: 0 0 30px var(--glow-c); }
-.stat-card.red::before  { background: linear-gradient(90deg, transparent, var(--red), transparent); }
-.stat-card.cyan::before { background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
-
-.stat-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-
-.stat-label {
-  font-size: 0.68rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 1.2px;
-  color: var(--muted);
-}
-
-.stat-icon {
-  width: 36px; height: 36px; border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 0.9rem;
-}
-
-.stat-icon.purple { background: rgba(99,102,241,0.12); color: var(--primary2); }
-.stat-icon.cyan   { background: rgba(34,211,238,0.1);  color: var(--cyan); }
-.stat-icon.green  { background: rgba(16,185,129,0.1);  color: var(--green); }
-.stat-icon.red    { background: rgba(244,63,94,0.1);   color: var(--red); }
-
-.stat-value {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1.75rem; font-weight: 600;
-  line-height: 1;
-  color: var(--text);
-}
-
-.stat-value.red  { color: var(--red); }
-.stat-value.cyan { color: var(--cyan); }
-
-.stat-sub {
-  font-size: 0.7rem; color: var(--muted); margin-top: 6px;
-}
-
-/* ── SECTION LABEL ── */
-.section-label {
-  font-size: 0.68rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 1.5px;
-  color: var(--muted); margin-bottom: 12px;
-  display: flex; align-items: center; gap: 8px;
-}
-
-.section-label::after {
-  content: ''; flex: 1; height: 1px;
-  background: linear-gradient(90deg, var(--border), transparent);
-}
-
-/* ── CHARTS GRID ── */
-.charts-grid {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 0.8fr;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-@media(max-width:1100px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
-@media(max-width:700px)  { .charts-grid { grid-template-columns: 1fr; } }
-
-.chart-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-}
-
-.chart-title {
-  font-size: 0.78rem; font-weight: 600;
-  color: var(--muted2); margin-bottom: 16px;
-  display: flex; align-items: center; gap: 8px;
-  text-transform: uppercase; letter-spacing: 0.8px;
-}
-
-.chart-title i { color: var(--primary2); }
-
-/* ── INSIGHT PANEL ── */
-.insight-card {
-  background: linear-gradient(135deg, rgba(99,102,241,0.06), rgba(34,211,238,0.04));
-  border: 1px solid rgba(99,102,241,0.2);
-  border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 24px;
-}
-
-.insight-header {
-  display: flex; align-items: center; gap: 10px;
-  margin-bottom: 14px;
-}
-
-.insight-header .ai-badge {
-  font-size: 0.65rem; font-weight: 700;
-  background: linear-gradient(135deg, var(--primary), var(--cyan));
-  color: #fff; border-radius: 6px;
-  padding: 2px 8px; letter-spacing: 1px;
-}
-
-.insight-header span {
-  font-size: 0.78rem; font-weight: 600;
-  color: var(--muted2); text-transform: uppercase; letter-spacing: 1px;
-}
-
-.insight-items { display: flex; flex-wrap: wrap; gap: 10px; }
-
-.insight-item {
-  display: flex; align-items: flex-start; gap: 8px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 0.8rem;
-  color: var(--muted2);
-  flex: 1; min-width: 200px;
-}
-
-.insight-item i { margin-top: 2px; flex-shrink: 0; }
-.insight-item.warn { border-color: rgba(244,63,94,0.2); color: #fca5a5; }
-.insight-item.good { border-color: rgba(16,185,129,0.2); color: #6ee7b7; }
-.insight-item.info { border-color: rgba(34,211,238,0.2); color: #67e8f9; }
-
-/* ── FORM ── */
-.form-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 22px;
-  margin-bottom: 24px;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr auto;
-  gap: 12px;
-  align-items: end;
-}
-
-@media(max-width:900px) { .form-grid { grid-template-columns: 1fr 1fr; } }
-@media(max-width:500px) { .form-grid { grid-template-columns: 1fr; } }
-
-.field label {
-  display: block;
-  font-size: 0.68rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 1px;
-  color: var(--muted); margin-bottom: 6px;
-}
-
-.field input {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 0.85rem;
-  font-family: 'Space Grotesk', sans-serif;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.field input::placeholder { color: #374151; }
-
-.field input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--glow);
-}
-
-.btn-submit {
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
-  color: #fff; border: none;
-  border-radius: 10px;
-  padding: 10px 22px;
-  font-size: 0.85rem; font-weight: 600;
-  font-family: 'Space Grotesk', sans-serif;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
-  box-shadow: 0 4px 20px var(--glow);
-}
-
-.btn-submit:hover { opacity: 0.88; transform: translateY(-2px); box-shadow: 0 8px 25px var(--glow); }
-.btn-submit:active { transform: translateY(0); }
-
-/* ── TABLE ── */
-.table-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.table-toolbar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
-}
-
-.table-toolbar-left {
-  font-size: 0.78rem; font-weight: 600;
-  color: var(--muted2); text-transform: uppercase; letter-spacing: 1px;
-  display: flex; align-items: center; gap: 8px;
-}
-
-.table-toolbar-left i { color: var(--primary2); }
-
-.record-count {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
-  background: rgba(99,102,241,0.1);
-  color: var(--primary2);
-  border: 1px solid rgba(99,102,241,0.2);
-  border-radius: 20px;
-  padding: 2px 10px;
-}
-
-table { width: 100%; border-collapse: collapse; }
-
-thead th {
-  background: var(--surface);
-  padding: 11px 16px;
-  font-size: 0.65rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 1px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-}
-
-tbody td {
-  padding: 13px 16px;
-  font-size: 0.85rem;
-  border-bottom: 1px solid rgba(31,41,55,0.6);
-  color: var(--text);
-  vertical-align: middle;
-}
-
-tbody tr:last-child td { border-bottom: none; }
-tbody tr { transition: background 0.15s; }
-tbody tr:hover td { background: rgba(255,255,255,0.02); }
-tbody tr.spike-row td { background: rgba(244,63,94,0.04); }
-
-.mono { font-family: 'JetBrains Mono', monospace; }
-
-.cat-badge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-size: 0.7rem; font-weight: 600;
-  background: rgba(99,102,241,0.1);
-  color: var(--primary2);
-  border: 1px solid rgba(99,102,241,0.15);
-  letter-spacing: 0.3px;
-}
-
-.spike-tag {
-  display: inline-flex; align-items: center; gap: 4px;
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 0.65rem; font-weight: 700;
-  background: rgba(244,63,94,0.1);
-  color: var(--red);
-  border: 1px solid rgba(244,63,94,0.2);
-  animation: flickerRed 2.5s infinite;
-}
-
-@keyframes flickerRed {
-  0%,100% { opacity:1; } 45% { opacity:0.4; } 55% { opacity:1; }
-}
-
-.amount-spike { color: var(--red); font-weight: 700; }
-
-.btn-del {
-  background: transparent;
-  border: 1px solid rgba(244,63,94,0.2);
-  color: var(--red);
-  border-radius: 8px;
-  padding: 5px 12px;
-  font-size: 0.75rem; font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
-  font-family: 'Space Grotesk', sans-serif;
-}
-
-.btn-del:hover { background: rgba(244,63,94,0.1); box-shadow: 0 0 12px var(--glow-r); }
-
-.btn-edit {
-  background: transparent;
-  border: 1px solid rgba(99,102,241,0.2);
-  color: var(--primary2);
-  border-radius: 8px;
-  padding: 5px 12px;
-  font-size: 0.75rem; font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-  font-family: 'Space Grotesk', sans-serif;
-  margin-right: 6px;
-}
-
-.btn-edit:hover { background: rgba(99,102,241,0.1); }
-
-.empty-state {
-  text-align: center; padding: 60px 20px; color: var(--muted);
-}
-
-.empty-state i { font-size: 2rem; display: block; margin-bottom: 12px; opacity: 0.2; }
-.empty-state p { font-size: 0.85rem; }
-
-/* ── MODAL ── */
-.modal-overlay {
-  display: none; position: fixed; inset: 0;
-  background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
-  z-index: 999; align-items: center; justify-content: center;
-}
-
-.modal-overlay.open { display: flex; }
-
-.modal {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 28px;
-  width: 420px; max-width: 95vw;
-  box-shadow: 0 0 60px rgba(99,102,241,0.2);
-}
-
-.modal h4 {
-  font-size: 0.9rem; font-weight: 700;
-  color: var(--text); margin-bottom: 20px;
-  display: flex; align-items: center; gap: 8px;
-}
-
-.modal h4 i { color: var(--primary2); }
-
-.modal-fields { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
-
-.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-
-.btn-cancel {
-  background: transparent;
-  border: 1px solid var(--border2);
-  color: var(--muted2);
-  border-radius: 10px; padding: 9px 20px;
-  font-size: 0.83rem; font-weight: 600;
-  cursor: pointer; font-family: 'Space Grotesk', sans-serif;
-}
-
-.btn-save {
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
-  color: #fff; border: none;
-  border-radius: 10px; padding: 9px 20px;
-  font-size: 0.83rem; font-weight: 600;
-  cursor: pointer; font-family: 'Space Grotesk', sans-serif;
-  box-shadow: 0 4px 15px var(--glow);
-}
-
-.mb-salary { margin-bottom: 24px; }
-
-/* salary banner */
-#salaryBanner {
-  border-radius: 14px;
-  padding: 14px 20px;
-  margin-bottom: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  animation: bannerPulse 2s infinite;
-}
-
-#salaryBanner.warn {
-  background: rgba(245,158,11,0.08);
-  border: 1px solid rgba(245,158,11,0.3);
-  color: #fcd34d;
-}
-
-#salaryBanner.danger {
-  background: rgba(244,63,94,0.08);
-  border: 1px solid rgba(244,63,94,0.35);
-  color: #fca5a5;
-}
-
-#salaryBanner.critical {
-  background: rgba(244,63,94,0.15);
-  border: 1px solid rgba(244,63,94,0.6);
-  color: #f87171;
-}
-
-@keyframes bannerPulse {
-  0%,100% { opacity:1; } 50% { opacity:0.75; }
-}
-
-/* ── SALARY CARD ── */
-.salary-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 22px 26px;
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.salary-left { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; flex: 1; }
-
-.salary-set { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-
-.salary-info { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; flex: 1; }
-
-.salary-label {
-  font-size: 0.68rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 1px;
-  color: var(--muted); margin-bottom: 4px;
-}
-
-.salary-amount {
-  font-size: 1.4rem; font-weight: 700;
-  color: var(--text);
-}
-
-.progress-track {
-  width: 100%; height: 8px;
-  background: var(--border);
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: 20px;
-  background: linear-gradient(90deg, var(--green), #34d399);
-  transition: width 0.6s ease, background 0.4s;
-  width: 0%;
-}
-
-.btn-change {
-  background: transparent;
-  border: 1px solid var(--border2);
-  color: var(--muted2);
-  border-radius: 8px;
-  padding: 7px 16px;
-  font-size: 0.78rem; font-weight: 600;
-  cursor: pointer;
-  font-family: 'Space Grotesk', sans-serif;
-  white-space: nowrap;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.btn-change:hover { border-color: var(--primary); color: var(--primary2); }
-
-/* ── SALARY BANNER ── */
-#salaryBanner {
-  border-radius: 12px;
-  padding: 12px 20px;
-  margin-bottom: 20px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  animation: bannerPulse 2s infinite;
-}
-
-#salaryBanner.warn {
-  background: rgba(245,158,11,0.08);
-  border: 1px solid rgba(245,158,11,0.3);
-  color: #fcd34d;
-}
-
-#salaryBanner.danger {
-  background: rgba(244,63,94,0.08);
-  border: 1px solid rgba(244,63,94,0.3);
-  color: #fca5a5;
-}
-
-#salaryBanner.critical {
-  background: rgba(244,63,94,0.15);
-  border: 1px solid rgba(244,63,94,0.5);
-  color: #f87171;
-}
-
-@keyframes bannerPulse {
-  0%,100% { opacity:1; } 50% { opacity:0.75; }
-}
-
-/* ── AI ASSISTANT ── */
-.ai-assistant-card {
-  background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(34,211,238,0.06));
-  border: 1px solid rgba(99,102,241,0.25);
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 24px;
-  position: relative;
-  overflow: hidden;
-}
-
-.ai-assistant-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--cyan), var(--primary), transparent);
-  animation: aiScan 4s ease-in-out infinite;
-}
-
-@keyframes aiScan {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
-}
-
-.ai-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.ai-avatar {
-  width: 48px; height: 48px;
-  background: linear-gradient(135deg, var(--primary), var(--cyan));
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 1.2rem;
-  animation: aiPulse 3s ease-in-out infinite;
-}
-
-@keyframes aiPulse {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(99,102,241,0.4); }
-  50% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(99,102,241,0); }
-}
-
-.ai-name {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-
-.ai-status {
-  font-size: 0.75rem;
-  color: var(--muted2);
-}
-
-.btn-ai-chat {
-  background: rgba(99,102,241,0.15);
-  border: 1px solid rgba(99,102,241,0.3);
-  color: var(--primary2);
-  border-radius: 8px;
-  padding: 8px 16px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: 'Space Grotesk', sans-serif;
-  transition: background 0.2s, transform 0.1s;
-  margin-left: auto;
-}
-
-.btn-ai-chat:hover {
-  background: rgba(99,102,241,0.25);
-  transform: translateY(-1px);
-}
-
-.ai-suggestions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.suggestion-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(99,102,241,0.15);
-  border-radius: 10px;
-  padding: 14px 16px;
-  font-size: 0.82rem;
-  color: var(--muted2);
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.suggestion-item:hover {
-  border-color: rgba(99,102,241,0.3);
-  background: rgba(255,255,255,0.06);
-}
-
-.suggestion-item i {
-  color: var(--cyan);
-  margin-top: 2px;
-  flex-shrink: 0;
-}
-
-.suggestion-item.tip { border-color: rgba(34,211,238,0.2); }
-.suggestion-item.warning { border-color: rgba(245,158,11,0.2); color: #fcd34d; }
-.suggestion-item.alert { border-color: rgba(244,63,94,0.2); color: #fca5a5; }
-
-/* ── AI CHAT ── */
-.ai-chat {
-  margin-top: 20px;
-  border-top: 1px solid rgba(99,102,241,0.2);
-  padding-top: 20px;
-}
-
-.chat-messages {
-  max-height: 300px;
-  overflow-y: auto;
-  margin-bottom: 16px;
-  padding-right: 8px;
-}
-
-.ai-message, .user-message {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-  animation: messageSlide 0.3s ease-out;
-}
-
-@keyframes messageSlide {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.user-message {
-  flex-direction: row-reverse;
-}
-
-.message-avatar {
-  width: 32px; height: 32px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-
-.ai-message .message-avatar {
-  background: linear-gradient(135deg, var(--primary), var(--cyan));
-  color: #fff;
-}
-
-.user-message .message-avatar {
-  background: rgba(16,185,129,0.15);
-  color: var(--green);
-}
-
-.message-content {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(99,102,241,0.15);
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-size: 0.82rem;
-  color: var(--text);
-  max-width: 80%;
-  line-height: 1.4;
-}
-
-.user-message .message-content {
-  background: rgba(16,185,129,0.08);
-  border-color: rgba(16,185,129,0.2);
-}
-
-.chat-input-area {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.chat-input-area input {
-  flex: 1;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 0.82rem;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.chat-input-area input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--glow);
-}
-
-.btn-send {
-  background: linear-gradient(135deg, var(--primary), var(--cyan));
-  border: none;
-  color: #fff;
-  border-radius: 8px;
-  padding: 10px 12px;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.1s;
-}
-
-.btn-send:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* scrollbar */
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+  --bg:#080b12; --surface:#0d1117; --card:#111827;
+  --border:#1f2937; --border2:#374151;
+  --primary:#6366f1; --primary2:#818cf8;
+  --cyan:#22d3ee; --green:#10b981; --red:#f43f5e; --yellow:#f59e0b;
+  --text:#f1f5f9; --muted:#6b7280; --muted2:#9ca3af;
+  --glow:rgba(99,102,241,0.3); --glow-c:rgba(34,211,238,0.2); --glow-r:rgba(244,63,94,0.2);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(99,102,241,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;top:-200px;left:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(99,102,241,0.08) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.page-wrap{position:relative;z-index:1;}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;background:rgba(13,17,23,0.85);border-bottom:1px solid var(--border);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;}
+.nav-brand{display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:600;color:var(--primary2);letter-spacing:1px;}
+.nav-brand span{color:var(--cyan);}
+.nav-right{display:flex;align-items:center;gap:16px;}
+.status-pill{display:flex;align-items:center;gap:6px;font-size:0.7rem;font-weight:600;color:var(--green);background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:20px;padding:4px 12px;}
+.pulse-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulseGreen 1.8s infinite;}
+@keyframes pulseGreen{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,0.5);}50%{box-shadow:0 0 0 5px rgba(16,185,129,0);}}
+.nav-time{font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--muted);}
+.btn-logout{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:6px;padding:5px 12px;font-size:0.75rem;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:border-color 0.2s,color 0.2s;}
+.btn-logout:hover{border-color:var(--red);color:var(--red);}
+.nav-user{font-size:0.72rem;color:var(--primary2);font-family:'JetBrains Mono',monospace;}
+
+/* LAYOUT */
+.main{max-width:1400px;margin:0 auto;padding:28px 24px;}
+
+/* SECTION LABEL */
+.section-label{font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+
+/* BANNER */
+#salaryBanner{border-radius:12px;padding:14px 20px;margin-bottom:20px;font-size:0.83rem;font-weight:600;align-items:center;gap:10px;animation:bannerPulse 2s infinite;}
+#salaryBanner.warn{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);color:#fcd34d;}
+#salaryBanner.danger{background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.35);color:#fca5a5;}
+#salaryBanner.critical{background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.6);color:#f87171;}
+@keyframes bannerPulse{0%,100%{opacity:1;}50%{opacity:0.75;}}
+
+/* SALARY CARD */
+.salary-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 26px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+.salary-left{display:flex;align-items:center;gap:32px;flex-wrap:wrap;flex:1;}
+.salary-set{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+.salary-info{display:flex;align-items:center;gap:32px;flex-wrap:wrap;flex:1;}
+.salary-label{font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px;}
+.salary-amount{font-size:1.4rem;font-weight:700;color:var(--text);}
+.progress-track{width:100%;height:8px;background:var(--border);border-radius:20px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--green),#34d399);transition:width 0.6s ease,background 0.4s;width:0%;}
+.btn-change{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:8px;padding:7px 16px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:'Space Grotesk',sans-serif;white-space:nowrap;transition:border-color 0.2s,color 0.2s;}
+.btn-change:hover{border-color:var(--primary);color:var(--primary2);}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:border-color 0.3s,box-shadow 0.3s;cursor:default;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--primary),transparent);opacity:0;transition:opacity 0.3s;}
+.stat-card:hover{border-color:var(--primary);box-shadow:0 0 30px var(--glow);}
+.stat-card:hover::before{opacity:1;}
+.stat-card.red:hover{border-color:var(--red);box-shadow:0 0 30px var(--glow-r);}
+.stat-card.cyan:hover{border-color:var(--cyan);box-shadow:0 0 30px var(--glow-c);}
+.stat-card.red::before{background:linear-gradient(90deg,transparent,var(--red),transparent);}
+.stat-card.cyan::before{background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.stat-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.stat-label{font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);}
+.stat-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;}
+.stat-icon.purple{background:rgba(99,102,241,0.12);color:var(--primary2);}
+.stat-icon.cyan{background:rgba(34,211,238,0.1);color:var(--cyan);}
+.stat-icon.green{background:rgba(16,185,129,0.1);color:var(--green);}
+.stat-icon.red{background:rgba(244,63,94,0.1);color:var(--red);}
+.stat-value{font-family:'JetBrains Mono',monospace;font-size:1.75rem;font-weight:600;line-height:1;color:var(--text);}
+.stat-value.red{color:var(--red);} .stat-value.cyan{color:var(--cyan);}
+.stat-sub{font-size:0.7rem;color:var(--muted);margin-top:6px;}
+
+/* AI ASSISTANT */
+.ai-assistant-card{background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(34,211,238,0.06));border:1px solid rgba(99,102,241,0.25);border-radius:16px;padding:24px;margin-bottom:24px;position:relative;overflow:hidden;}
+.ai-assistant-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--primary),transparent);animation:aiScan 4s ease-in-out infinite;}
+@keyframes aiScan{0%,100%{opacity:0.3;}50%{opacity:1;}}
+.ai-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+.ai-avatar{width:48px;height:48px;background:linear-gradient(135deg,var(--primary),var(--cyan));border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;animation:aiPulse 3s ease-in-out infinite;}
+@keyframes aiPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(99,102,241,0.4);}50%{transform:scale(1.05);box-shadow:0 0 0 8px rgba(99,102,241,0);}}
+.ai-name{font-size:0.9rem;font-weight:700;color:var(--text);margin-bottom:2px;}
+.ai-status{font-size:0.75rem;color:var(--muted2);}
+.btn-ai-chat{background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);color:var(--primary2);border-radius:8px;padding:8px 16px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:background 0.2s;margin-left:auto;}
+.btn-ai-chat:hover{background:rgba(99,102,241,0.25);}
+.ai-suggestions{display:flex;flex-direction:column;gap:12px;}
+.suggestion-item{display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(99,102,241,0.15);border-radius:10px;padding:14px 16px;font-size:0.82rem;color:var(--muted2);transition:border-color 0.2s;}
+.suggestion-item i{color:var(--cyan);margin-top:2px;flex-shrink:0;}
+.suggestion-item.tip{border-color:rgba(34,211,238,0.2);}
+.suggestion-item.warning{border-color:rgba(245,158,11,0.2);color:#fcd34d;}
+.suggestion-item.alert{border-color:rgba(244,63,94,0.2);color:#fca5a5;}
+.ai-chat{margin-top:20px;border-top:1px solid rgba(99,102,241,0.2);padding-top:20px;}
+.chat-messages{max-height:280px;overflow-y:auto;margin-bottom:16px;}
+.ai-message,.user-message{display:flex;gap:12px;margin-bottom:14px;animation:msgIn 0.3s ease-out;}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.user-message{flex-direction:row-reverse;}
+.message-avatar{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;}
+.ai-message .message-avatar{background:linear-gradient(135deg,var(--primary),var(--cyan));color:#fff;}
+.user-message .message-avatar{background:rgba(16,185,129,0.15);color:var(--green);}
+.message-content{background:rgba(255,255,255,0.06);border:1px solid rgba(99,102,241,0.15);border-radius:12px;padding:10px 14px;font-size:0.82rem;color:var(--text);max-width:80%;line-height:1.5;}
+.user-message .message-content{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.2);}
+.chat-input-area{display:flex;gap:10px;}
+.chat-input-area input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:0.82rem;color:var(--text);outline:none;font-family:'Space Grotesk',sans-serif;}
+.chat-input-area input:focus{border-color:var(--primary);box-shadow:0 0 0 2px var(--glow);}
+.btn-send{background:linear-gradient(135deg,var(--primary),var(--cyan));border:none;color:#fff;border-radius:8px;padding:10px 14px;cursor:pointer;}
+
+/* INSIGHT */
+.insight-card{background:linear-gradient(135deg,rgba(99,102,241,0.06),rgba(34,211,238,0.04));border:1px solid rgba(99,102,241,0.2);border-radius:16px;padding:20px;margin-bottom:24px;}
+.insight-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.insight-header .ai-badge{font-size:0.65rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--cyan));color:#fff;border-radius:6px;padding:2px 8px;letter-spacing:1px;}
+.insight-header span{font-size:0.78rem;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;}
+.insight-items{display:flex;flex-wrap:wrap;gap:10px;}
+.insight-item{display:flex;align-items:flex-start;gap:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:0.8rem;color:var(--muted2);flex:1;min-width:200px;}
+.insight-item i{margin-top:2px;flex-shrink:0;}
+.insight-item.warn{border-color:rgba(244,63,94,0.2);color:#fca5a5;}
+.insight-item.good{border-color:rgba(16,185,129,0.2);color:#6ee7b7;}
+.insight-item.info{border-color:rgba(34,211,238,0.2);color:#67e8f9;}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1.4fr 1fr 0.8fr;gap:16px;margin-bottom:24px;}
+@media(max-width:1100px){.charts-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:700px){.charts-grid{grid-template-columns:1fr;}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;}
+.chart-title{font-size:0.78rem;font-weight:600;color:var(--muted2);margin-bottom:16px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:0.8px;}
+.chart-title i{color:var(--primary2);}
+
+/* FORM */
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:24px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:12px;align-items:end;}
+@media(max-width:900px){.form-grid{grid-template-columns:1fr 1fr;}}
+.field label{display:block;font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+.field input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:0.85rem;font-family:'Space Grotesk',sans-serif;color:var(--text);outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.field input::placeholder{color:#374151;}
+.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--glow);}
+.btn-submit{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:0.85rem;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;white-space:nowrap;transition:opacity 0.2s,transform 0.15s,box-shadow 0.2s;box-shadow:0 4px 20px var(--glow);}
+.btn-submit:hover{opacity:0.88;transform:translateY(-2px);}
+.btn-submit:active{transform:translateY(0);}
+
+/* TABLE */
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.table-toolbar-left{font-size:0.78rem;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+.table-toolbar-left i{color:var(--primary2);}
+.record-count{font-family:'JetBrains Mono',monospace;font-size:0.7rem;background:rgba(99,102,241,0.1);color:var(--primary2);border:1px solid rgba(99,102,241,0.2);border-radius:20px;padding:2px 10px;}
+table{width:100%;border-collapse:collapse;}
+thead th{background:var(--surface);padding:11px 16px;font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--border);text-align:left;}
+tbody td{padding:13px 16px;font-size:0.85rem;border-bottom:1px solid rgba(31,41,55,0.6);color:var(--text);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr{transition:background 0.15s;}
+tbody tr:hover td{background:rgba(255,255,255,0.02);}
+tbody tr.spike-row td{background:rgba(244,63,94,0.04);}
+.mono{font-family:'JetBrains Mono',monospace;}
+.cat-badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:0.7rem;font-weight:600;background:rgba(99,102,241,0.1);color:var(--primary2);border:1px solid rgba(99,102,241,0.15);}
+.spike-tag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 8px;border-radius:6px;font-size:0.65rem;font-weight:700;background:rgba(244,63,94,0.1);color:var(--red);border:1px solid rgba(244,63,94,0.2);animation:flickerRed 2.5s infinite;}
+@keyframes flickerRed{0%,100%{opacity:1;}45%{opacity:0.4;}55%{opacity:1;}}
+.amount-spike{color:var(--red);font-weight:700;}
+.btn-del{background:transparent;border:1px solid rgba(244,63,94,0.2);color:var(--red);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:600;cursor:pointer;transition:background 0.2s;font-family:'Space Grotesk',sans-serif;}
+.btn-del:hover{background:rgba(244,63,94,0.1);}
+.btn-edit{background:transparent;border:1px solid rgba(99,102,241,0.2);color:var(--primary2);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:600;cursor:pointer;transition:background 0.2s;font-family:'Space Grotesk',sans-serif;margin-right:6px;}
+.btn-edit:hover{background:rgba(99,102,241,0.1);}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state i{font-size:2rem;display:block;margin-bottom:12px;opacity:0.2;}
+.empty-state p{font-size:0.85rem;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:999;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;width:420px;max-width:95vw;box-shadow:0 0 60px rgba(99,102,241,0.2);}
+.modal h4{font-size:0.9rem;font-weight:700;color:var(--text);margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.modal h4 i{color:var(--primary2);}
+.modal-fields{display:flex;flex-direction:column;gap:14px;margin-bottom:20px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;}
+.btn-cancel{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:10px;padding:9px 20px;font-size:0.83rem;font-weight:600;cursor:pointer;font-family:'Space Grotesk',sans-serif;}
+.btn-save{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;border:none;border-radius:10px;padding:9px 20px;font-size:0.83rem;font-weight:600;cursor:pointer;font-family:'Space Grotesk',sans-serif;box-shadow:0 4px 15px var(--glow);}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
 </style>
 </head>
 <body>
 <div class="page-wrap">
 
-<!-- NAV -->
 <nav>
-  <div class="nav-brand">
-    <i class="fa-solid fa-microchip" style="color:var(--cyan)"></i>
-    EXPENSE<span>OS</span>
-  </div>
+  <div class="nav-brand"><i class="fa-solid fa-microchip" style="color:var(--cyan)"></i>EXPENSE<span>OS</span></div>
   <div class="nav-right">
     <div class="status-pill"><div class="pulse-dot"></div>SYSTEM ONLINE</div>
-    <div style="display:flex;align-items:center;gap:12px">
-      <span style="font-size:0.7rem;color:var(--muted2);font-family:'JetBrains Mono',monospace" id="navUser">USER</span>
-      <button onclick="logout()" style="background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:6px;padding:4px 10px;font-size:0.7rem;cursor:pointer;font-family:'Space Grotesk',sans-serif">
-        <i class="fa-solid fa-right-from-bracket"></i>
-      </button>
-    </div>
+    <span class="nav-user" id="navUser"></span>
+    <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
     <div class="nav-time" id="navTime"></div>
   </div>
 </nav>
 
 <div class="main">
 
-  <!-- SALARY BANNER -->
+  <!-- WARNING BANNER -->
   <div id="salaryBanner" style="display:none"></div>
 
-  <!-- SALARY CARD -->
-  <div class="section-label"><i class="fa-solid fa-sack-dollar"></i> Monthly Budget</div>
-  <div class="form-card mb-salary" id="salaryCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-        <div class="field" style="margin:0">
-          <label>Monthly Salary ₹</label>
-          <input type="number" id="salaryInput" placeholder="e.g. 50000" min="0" style="width:200px">
+  <!-- MONTHLY SALARY -->
+  <div class="section-label"><i class="fa-solid fa-sack-dollar"></i> Monthly Salary</div>
+  <div class="salary-card">
+    <div class="salary-left">
+      <div class="salary-set" id="salarySet">
+        <div class="field" style="max-width:220px">
+          <label>Set Monthly Salary ₹</label>
+          <input type="number" id="salaryInput" placeholder="e.g. 50000" min="0">
         </div>
-        <button class="btn-submit" style="margin-top:20px" onclick="saveSalary()">
-          <i class="fa-solid fa-floppy-disk"></i> Set Salary
+        <button class="btn-submit" onclick="setSalary()" style="margin-top:22px">
+          <i class="fa-solid fa-check"></i> Set Budget
         </button>
       </div>
-      <div id="budgetDisplay" style="display:none">
-        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
-          <div style="text-align:center">
-            <div style="font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Salary</div>
-            <div class="mono" style="font-size:1.2rem;font-weight:700;color:var(--green)">₹<span id="bd-salary">0</span></div>
-          </div>
-          <div style="text-align:center">
-            <div style="font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Spent</div>
-            <div class="mono" style="font-size:1.2rem;font-weight:700;color:var(--red)">₹<span id="bd-spent">0</span></div>
-          </div>
-          <div style="text-align:center">
-            <div style="font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Remaining</div>
-            <div class="mono" style="font-size:1.2rem;font-weight:700" id="bd-remaining-val">₹<span id="bd-remaining">0</span></div>
-          </div>
-          <div style="min-width:180px">
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-              <span style="font-size:0.65rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px">Budget Used</span>
-              <span class="mono" style="font-size:0.7rem;color:var(--muted2)" id="bd-pct">0%</span>
-            </div>
-            <div style="background:var(--border);border-radius:20px;height:8px;overflow:hidden">
-              <div id="budgetBar" style="height:100%;border-radius:20px;transition:width 0.6s ease,background 0.4s;background:var(--green);width:0%"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SALARY BANNER -->
-  <div id="salaryBanner" style="display:none"></div>
-
-  <!-- SALARY CARD -->
-  <div class="section-label"><i class="fa-solid fa-sack-dollar"></i> Monthly Budget</div>
-  <div class="salary-card" id="salaryCard">
-    <div class="salary-left">
       <div class="salary-info" id="salaryInfo" style="display:none">
         <div>
           <div class="salary-label">Monthly Salary</div>
           <div class="salary-amount mono" id="salaryDisplay">₹0</div>
         </div>
         <div>
-          <div class="salary-label">Remaining</div>
-          <div class="salary-amount mono" id="salaryRemaining" style="color:var(--green)">₹0</div>
-        </div>
-        <div>
           <div class="salary-label">Spent</div>
           <div class="salary-amount mono" id="salarySpent" style="color:var(--red)">₹0</div>
         </div>
+        <div>
+          <div class="salary-label">Remaining</div>
+          <div class="salary-amount mono" id="salaryRemaining" style="color:var(--green)">₹0</div>
+        </div>
         <div style="flex:1;min-width:180px">
           <div class="salary-label" style="margin-bottom:8px">Budget Usage</div>
-          <div class="progress-track">
-            <div class="progress-fill" id="salaryBar"></div>
-          </div>
+          <div class="progress-track"><div class="progress-fill" id="salaryBar"></div></div>
           <div style="display:flex;justify-content:space-between;margin-top:4px">
             <span style="font-size:0.68rem;color:var(--muted)" id="salaryPct">0%</span>
             <span style="font-size:0.68rem;color:var(--muted)" id="salaryDaysLeft"></span>
           </div>
         </div>
-      </div>
-      <div class="salary-set" id="salarySet">
-        <div class="field" style="max-width:220px">
-          <label>Set Monthly Budget ₹</label>
-          <input type="number" id="salaryInput" placeholder="e.g. 50000" min="0">
-        </div>
-        <button class="btn-submit" onclick="setSalary()" style="margin-top:22px">
-          <i class="fa-solid fa-check"></i> Set Budget
-        </button>
       </div>
     </div>
     <button class="btn-change" id="btnChangeSalary" onclick="changeSalary()" style="display:none">
@@ -981,41 +250,28 @@ tbody tr.spike-row td { background: rgba(244,63,94,0.04); }
 
   <!-- AI ASSISTANT -->
   <div class="section-label"><i class="fa-solid fa-robot"></i> AI Financial Assistant</div>
-  <div class="ai-assistant-card" id="aiAssistant">
+  <div class="ai-assistant-card">
     <div class="ai-header">
-      <div class="ai-avatar">
-        <i class="fa-solid fa-brain"></i>
-      </div>
+      <div class="ai-avatar"><i class="fa-solid fa-brain"></i></div>
       <div>
         <div class="ai-name">FinanceBot AI</div>
         <div class="ai-status">Ready to help optimize your spending</div>
       </div>
-      <button class="btn-ai-chat" onclick="toggleAIChat()">
-        <i class="fa-solid fa-comment"></i> Chat
-      </button>
+      <button class="btn-ai-chat" onclick="toggleAIChat()"><i class="fa-solid fa-comment"></i> Chat</button>
     </div>
-    
     <div class="ai-suggestions" id="aiSuggestions">
-      <div class="suggestion-item">
-        <i class="fa-solid fa-lightbulb"></i>
-        <span>Loading AI recommendations...</span>
-      </div>
+      <div class="suggestion-item tip"><i class="fa-solid fa-lightbulb"></i><span>Add expenses to get AI recommendations...</span></div>
     </div>
-    
     <div class="ai-chat" id="aiChat" style="display:none">
       <div class="chat-messages" id="chatMessages">
         <div class="ai-message">
           <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
-          <div class="message-content">
-            Hi! I'm your AI financial assistant. Ask me about budgeting, saving tips, or expense analysis!
-          </div>
+          <div class="message-content">Hi! I'm your AI financial assistant. Ask me about budgeting, saving tips, or your expenses!</div>
         </div>
       </div>
       <div class="chat-input-area">
         <input type="text" id="chatInput" placeholder="Ask me about your finances..." onkeypress="handleChatEnter(event)">
-        <button onclick="sendMessage()" class="btn-send">
-          <i class="fa-solid fa-paper-plane"></i>
-        </button>
+        <button onclick="sendMessage()" class="btn-send"><i class="fa-solid fa-paper-plane"></i></button>
       </div>
     </div>
   </div>
@@ -1024,45 +280,30 @@ tbody tr.spike-row td { background: rgba(244,63,94,0.04); }
   <div class="section-label"><i class="fa-solid fa-gauge-high"></i> Live Metrics</div>
   <div class="stats-grid">
     <div class="stat-card">
-      <div class="stat-top">
-        <div class="stat-label">Total Deployed</div>
-        <div class="stat-icon purple"><i class="fa-solid fa-indian-rupee-sign"></i></div>
-      </div>
+      <div class="stat-top"><div class="stat-label">Total Deployed</div><div class="stat-icon purple"><i class="fa-solid fa-indian-rupee-sign"></i></div></div>
       <div class="stat-value mono">₹<span id="s-total">0</span></div>
       <div class="stat-sub">Cumulative spend</div>
     </div>
     <div class="stat-card cyan">
-      <div class="stat-top">
-        <div class="stat-label">Transactions</div>
-        <div class="stat-icon cyan"><i class="fa-solid fa-bolt"></i></div>
-      </div>
+      <div class="stat-top"><div class="stat-label">Transactions</div><div class="stat-icon cyan"><i class="fa-solid fa-bolt"></i></div></div>
       <div class="stat-value mono cyan" id="s-count">0</div>
       <div class="stat-sub">Logged entries</div>
     </div>
     <div class="stat-card">
-      <div class="stat-top">
-        <div class="stat-label">Avg / Entry</div>
-        <div class="stat-icon green"><i class="fa-solid fa-wave-square"></i></div>
-      </div>
+      <div class="stat-top"><div class="stat-label">Avg / Entry</div><div class="stat-icon green"><i class="fa-solid fa-wave-square"></i></div></div>
       <div class="stat-value mono">₹<span id="s-avg">0</span></div>
       <div class="stat-sub">Mean expenditure</div>
     </div>
     <div class="stat-card red">
-      <div class="stat-top">
-        <div class="stat-label">Peak Spike</div>
-        <div class="stat-icon red"><i class="fa-solid fa-arrow-trend-up"></i></div>
-      </div>
+      <div class="stat-top"><div class="stat-label">Peak Spike</div><div class="stat-icon red"><i class="fa-solid fa-arrow-trend-up"></i></div></div>
       <div class="stat-value mono red">₹<span id="s-high">0</span></div>
       <div class="stat-sub" id="s-high-label">No spikes detected</div>
     </div>
   </div>
 
-  <!-- AI INSIGHT -->
+  <!-- INSIGHTS -->
   <div class="insight-card" id="insightCard" style="display:none">
-    <div class="insight-header">
-      <span class="ai-badge">AI</span>
-      <span>Spend Intelligence</span>
-    </div>
+    <div class="insight-header"><span class="ai-badge">AI</span><span>Spend Intelligence</span></div>
     <div class="insight-items" id="insightItems"></div>
   </div>
 
@@ -1087,25 +328,11 @@ tbody tr.spike-row td { background: rgba(244,63,94,0.04); }
   <div class="section-label"><i class="fa-solid fa-terminal"></i> New Entry</div>
   <div class="form-card">
     <div class="form-grid">
-      <div class="field">
-        <label>Title</label>
-        <input type="text" id="f-title" placeholder="e.g. AWS Invoice">
-      </div>
-      <div class="field">
-        <label>Amount ₹</label>
-        <input type="number" id="f-amount" placeholder="0.00" min="0">
-      </div>
-      <div class="field">
-        <label>Category</label>
-        <input type="text" id="f-category" placeholder="e.g. Cloud, Food">
-      </div>
-      <div class="field">
-        <label>Note</label>
-        <input type="text" id="f-note" placeholder="Optional note">
-      </div>
-      <button class="btn-submit" onclick="addExpense()">
-        <i class="fa-solid fa-plus"></i> Deploy
-      </button>
+      <div class="field"><label>Title</label><input type="text" id="f-title" placeholder="e.g. AWS Invoice"></div>
+      <div class="field"><label>Amount ₹</label><input type="number" id="f-amount" placeholder="0.00" min="0"></div>
+      <div class="field"><label>Category</label><input type="text" id="f-category" placeholder="e.g. Cloud, Food"></div>
+      <div class="field"><label>Note</label><input type="text" id="f-note" placeholder="Optional note"></div>
+      <button class="btn-submit" onclick="addExpense()"><i class="fa-solid fa-plus"></i> Deploy</button>
     </div>
   </div>
 
@@ -1113,38 +340,20 @@ tbody tr.spike-row td { background: rgba(244,63,94,0.04); }
   <div class="section-label"><i class="fa-solid fa-database"></i> Expense Ledger</div>
   <div class="table-card">
     <div class="table-toolbar">
-      <div class="table-toolbar-left">
-        <i class="fa-solid fa-table-list"></i> Records
-        <span class="record-count" id="recordCount">0 entries</span>
-      </div>
+      <div class="table-toolbar-left"><i class="fa-solid fa-table-list"></i> Records <span class="record-count" id="recordCount">0 entries</span></div>
     </div>
     <div style="overflow-x:auto">
       <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Title</th>
-            <th>Amount</th>
-            <th>Category</th>
-            <th>Note</th>
-            <th>Timestamp</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
+        <thead><tr><th>ID</th><th>Title</th><th>Amount</th><th>Category</th><th>Note</th><th>Timestamp</th><th>Actions</th></tr></thead>
         <tbody id="expenseTable">
-          <tr><td colspan="7">
-            <div class="empty-state">
-              <i class="fa-solid fa-satellite-dish"></i>
-              <p>No data streams detected. Deploy an entry above.</p>
-            </div>
-          </td></tr>
+          <tr><td colspan="7"><div class="empty-state"><i class="fa-solid fa-satellite-dish"></i><p>No data streams detected. Deploy an entry above.</p></div></td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-</div><!-- /main -->
-</div><!-- /page-wrap -->
+</div>
+</div>
 
 <!-- EDIT MODAL -->
 <div class="modal-overlay" id="editModal">
@@ -1164,6 +373,7 @@ tbody tr.spike-row td { background: rgba(244,63,94,0.04); }
   </div>
 </div>
 
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

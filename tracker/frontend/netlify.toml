@@ -1,0 +1,13 @@
+# Netlify Configuration File
+[build]
+  # Since Netlify is configured to deploy the tracker/frontend folder,
+  # the publish directory is the current directory.
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
